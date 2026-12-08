@@ -1,0 +1,4 @@
+# Recommended: Python 3.11 (ncnn prebuilt wheels require Python 3.10-3.12; Python 3.14 is unsupported)
+numpy>=1.26
+opencv-contrib-python>=4.8,<5
+ncnn>=1.0

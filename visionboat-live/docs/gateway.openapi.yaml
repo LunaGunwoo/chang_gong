@@ -1,0 +1,200 @@
+openapi: 3.1.0
+info:
+  title: VisionBoat Pi Gateway
+  version: 1.0.0
+  description: Loopback HTTP gateway reached from the laptop via SSH forwarding. The Arduino-style HAT angles are command acknowledgements.
+servers:
+  - url: http://127.0.0.1:8780
+paths:
+  /api/health:
+    get:
+      summary: Check the gateway process without device I/O
+      responses:
+        '200':
+          description: Gateway responding
+  /api/connection:
+    get:
+      summary: Read configured modes without opening or arming devices
+      responses:
+        '200':
+          description: Gateway configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mode, configured, pantilt_mode, pantilt_configured]
+                properties:
+                  mode: {type: string, enum: [mock, esp32]}
+                  configured: {type: boolean}
+                  pantilt_mode: {type: string, enum: [mock, local, pi]}
+                  pantilt_configured: {type: boolean}
+  /api/vision:
+    get:
+      summary: Read the last camera observation if less than one second old
+      responses:
+        '200':
+          description: Age includes local processing time reported by the publisher and time spent in the gateway. Unseen samples have null age. Expired samples have null observation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [fresh, age_ms, observation]
+                properties:
+                  fresh: {type: boolean}
+                  age_ms: {type: [integer, 'null'], minimum: 0}
+                  observation:
+                    anyOf:
+                      - $ref: '#/components/schemas/Observation'
+                      - type: 'null'
+    post:
+      summary: Publish one calibrated observation
+      description: One publisher per pool. Use null for lost detections. Coordinates are metres from pool centre in a right-handed frame.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Observation'
+            example:
+              boat: {x_m: 0.12, y_m: -0.14, yaw_deg: 0}
+              target: {x_m: -0.17, y_m: 0.2}
+              capture_age_ms: 32
+      responses:
+        '204':
+          description: Observation accepted
+        '400':
+          description: Invalid observation
+  /api/telemetry:
+    get:
+      summary: Read the camera/IMU fusion, bounded history and recorder state
+      responses:
+        '200':
+          description: Current pose expires after 250ms; the target expires after 1s. Innovations and temporal skew are estimates. No firmware request is made by this route.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mode, source, pose, raw_pose, target, history, recording]
+                properties:
+                  mode: {type: string, enum: [mock, esp32]}
+                  source: {type: string, enum: [waiting, camera, fused, predicted, stale]}
+                  pose:
+                    type: [object, 'null']
+                    properties:
+                      x_m: {type: number}
+                      y_m: {type: number}
+                      yaw_deg: {type: number}
+                      speed_mps: {type: [number, 'null']}
+                      yaw_rate_dps: {type: [number, 'null']}
+                  raw_pose: {type: [object, 'null'], description: Calibrated camera-only XY and yaw}
+                  target: {type: [object, 'null'], description: Calibrated target XY}
+                  vision_age_ms: {type: [number, 'null']}
+                  imu_age_ms: {type: [number, 'null']}
+                  skew_ms: {type: [number, 'null']}
+                  position_residual_m: {type: [number, 'null']}
+                  yaw_residual_deg: {type: [number, 'null']}
+                  history:
+                    type: array
+                    items: {type: object}
+                  recording: {type: object, description: Recorder row counts and archive status}
+  /api/telemetry.csv:
+    get:
+      summary: Download recent calibrated camera state, aligned IMU and acknowledged output rows
+      responses:
+        '200':
+          description: UTF-8 CSV state records
+          content:
+            text/csv:
+              schema: {type: string}
+  /api/transitions.csv:
+    get:
+      summary: Download recent matched state/action/next-state rows with signed throttle
+      responses:
+        '200':
+          description: UTF-8 CSV matched transitions
+          content:
+            text/csv:
+              schema: {type: string}
+  /api/boat/status:
+    get:
+      summary: Read ESP32 mode, output, motor limits and raw IMU
+      responses:
+        '200':
+          description: Same response as firmware GET /v1/status
+  /api/boat/arm:
+    post:
+      summary: Start an ESP32 drive session with an empty JSON object
+      responses:
+        '200':
+          description: Same response as firmware POST /v1/arm
+  /api/boat/control:
+    post:
+      summary: Relay session ID, sequence, steering and signed throttle
+      responses:
+        '200':
+          description: Same response as firmware POST /v1/control
+  /api/boat/stop:
+    post:
+      summary: Stop and invalidate drive session with an empty JSON object
+      responses:
+        '204':
+          description: ESP32 acknowledged stop
+  /api/pantilt/status:
+    get:
+      summary: Read the HAT connection state and allowed command angles
+      responses:
+        '200':
+          description: Mode, session connection status, limits and last commanded angles
+  /api/pantilt/connect:
+    post:
+      summary: Open the driver and issue a session ID using an empty JSON object
+      responses:
+        '200':
+          description: Status and session
+  /api/pantilt/set:
+    post:
+      summary: Change the pan and tilt command angles in an active session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [session, pan_deg, tilt_deg]
+              properties:
+                session: {type: string}
+                pan_deg: {type: number, minimum: 0, maximum: 180}
+                tilt_deg: {type: number, minimum: 0, maximum: 180}
+      responses:
+        '200':
+          description: Commanded angles acknowledged
+  /api/pantilt/release:
+    post:
+      summary: Release PWM and close the current HAT session
+      responses:
+        '200':
+          description: Status after release
+components:
+  schemas:
+    Observation:
+      type: object
+      additionalProperties: false
+      required: [boat, target, capture_age_ms]
+      properties:
+        boat:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [x_m, y_m, yaw_deg]
+          properties:
+            x_m: {type: number, minimum: -1000, maximum: 1000}
+            y_m: {type: number, minimum: -1000, maximum: 1000}
+            yaw_deg: {type: number, minimum: -180, maximum: 180, description: Counterclockwise from +X}
+        target:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [x_m, y_m]
+          properties:
+            x_m: {type: number, minimum: -1000, maximum: 1000}
+            y_m: {type: number, minimum: -1000, maximum: 1000}
+        capture_age_ms: {type: number, minimum: 0, maximum: 60000}

@@ -1,0 +1,19 @@
+description: YOLO26n fine-tuned for the rescue target
+author: Ultralytics
+date: "2026-12-08T01:21:29.930454+09:00"
+version: "8.4.215"
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: detect
+head: Detect
+batch: 1
+imgsz:
+- 512
+- 288
+names:
+  0: rescue_target
+args:
+  quantize: 32
+channels: 3
+end2end: false

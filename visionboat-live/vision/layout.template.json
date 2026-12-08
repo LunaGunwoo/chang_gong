@@ -1,0 +1,13 @@
+{
+  "tag_family": "DICT_APRILTAG_25h9",
+  "world_tags": {},
+  "boat": {
+    "id": 0,
+    "tag_size_m": null,
+    "forward_yaw_deg": 0,
+    "reference_offset_m": [0, 0, 0]
+  },
+  "water_z_m": 0,
+  "tank_bounds_xy_m": [-0.6, -0.6, 0.6, 0.6],
+  "max_reprojection_error_px": 4
+}

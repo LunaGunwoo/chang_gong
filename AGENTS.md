@@ -5,6 +5,7 @@
 Independent Arduino sketches target an ESP32 Dev Module:
 
 - `wifi_setup/`: Wi-Fi connection and IP reporting.
+- `visionboat-live/`: integrated web 3D/PID dashboard, Python ESP32/Pi bridge, YOLO26n NCNN + AprilTag vision pipeline, ESP32 v0.3.0 firmware, and agent handoff docs (read `visionboat-live/AGENTS.md` and `visionboat-live/HANDOFF.md` first).
 - `imu_test/`: MPU-9250 wireless diagnostics and offline/HTTP checks.
 - `servo_ping/`: GPIO 27 servo tests triggered by ICMP ping.
 - `motor_ping/`: network-triggered DRV8833 tests.

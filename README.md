@@ -9,6 +9,7 @@ ESP32 Dev Module(`esp32:esp32:esp32`), Arduino 코어 3.3.12, 115200bps를 기�
 
 | 디렉터리 | 용도 | 안내 |
 | --- | --- | --- |
+| `visionboat-live/` | 3D 수조·PID 유도·YOLO26n NCNN·AprilTag·ESP32/Pi 중계 통합 관제 SW | [설치·실행 안내](visionboat-live/README.md), [인수인계서](visionboat-live/HANDOFF.md) |
 | `boat_web/` | 브라우저 방향키로 추진·조향 동시 시험 | [접속·조작·업로드](boat_web/README.md) |
 | `imu_test/` | MPU-9250 9축 단독 무선 검사 | [배선·실행·검사](imu_test/README.md) |
 | `boat_ping/` | ping 한 번으로 서보·DC 모터 정·역회전 가감속 시험 | [사용법·설정](boat_ping/README.md) |
@@ -59,3 +60,13 @@ Arduino CLI를 `.tools/arduino-cli.exe`에 준비하고 ESP32 코어를 설치�
 
 SVG의 단자 위치는 실물 인쇄 글씨와 대조합니다. 시리얼 로그나 도면 검사만으로 회전을 확인했다고 판단하지 않습니다.
 기여 방법과 검증 기준은 [AGENTS.md](AGENTS.md)에 정리했습니다.
+
+## 통합 관제·비전·PID 소프트웨어 (`visionboat-live/`)
+
+새 팀원이 실물 보트·카메라·팬틸트 통합 소프트웨어를 바로 세팅하려면 아래를 실행합니다. 자세한 내용과 AI 에이전트 인수인계 문서는 [visionboat-live/README.md](visionboat-live/README.md), [visionboat-live/HANDOFF.md](visionboat-live/HANDOFF.md), [visionboat-live/HANDOFF_CONTEXT.md](visionboat-live/HANDOFF_CONTEXT.md)를 참고하세요.
+
+```bash
+cd visionboat-live
+./scripts/setup.sh
+npm run dev   # 모의 모드 실행 (실물 통합은 .env 설정 후 ./run_esp32.sh)
+```

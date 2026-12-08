@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", Arial, sans-serif;
+  --font-mono: Consolas, "Courier New", monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 14px;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Native desktop-style range slider */
+input[type="range"].lab-slider {
+  accent-color: #2b579a;
+  height: 16px;
+  cursor: pointer;
+}
+
+input[type="range"].lab-slider:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
